@@ -5,6 +5,7 @@
 (function () {
   var E = window.CoinEngine;
   var SAVE_KEY = "coin-toss-battle-save-v1";
+  var CUP_KEY = "coin-toss-battle-cup-v1";
   var RENDER_TABLE_LIMIT = 100;
 
   var els = {};
@@ -21,6 +22,7 @@
   var timer = null;
   var watchingId = null;
   var lastDetailRound = -1;
+  var cupDone = false;
 
   function esc(text) {
     return String(text).replace(/[&<>"']/g, function (c) {
@@ -54,6 +56,8 @@
     lastDetailRound = -1;
     els.detail.hidden = true;
     els.cupResult.innerHTML = "";
+    cupDone = false;
+    try { localStorage.removeItem(CUP_KEY); } catch (err) {}
     save();
     render();
   }
@@ -113,10 +117,12 @@
     els.statRichest.textContent = s.richest.name + " · " + s.richest.coins;
     els.statPoorest.textContent = s.poorest.name + " · " + s.poorest.coins;
     els.seedText.textContent = game.seed;
-    els.cupBtn.disabled = !E.isFinished(game);
-    els.cupBtn.textContent = E.isFinished(game)
-      ? "开始冠军赛（" + game.tableCount + " 名桌冠军）"
-      : "开始冠军赛（等全部桌打完）";
+    els.cupBtn.disabled = cupDone || !E.isFinished(game);
+    els.cupBtn.textContent = cupDone
+      ? "冠军赛已结束"
+      : E.isFinished(game)
+        ? "开始冠军赛（" + game.tableCount + " 名桌冠军）"
+        : "开始冠军赛（等全部桌打完）";
   }
 
   function renderDetail() {
@@ -236,8 +242,12 @@
     }
     html += '<div class="champion">总冠军：' + esc(cup.champion) + "</div>";
     els.cupResult.innerHTML = html;
-    els.cupBtn.disabled = true;
-    els.cupBtn.textContent = "冠军赛已结束";
+    cupDone = true;
+    try {
+      localStorage.setItem(CUP_KEY, JSON.stringify(
+        { seed: game.seed, tableCount: game.tableCount, html: html }));
+    } catch (err) {}
+    renderStats();
   }
 
   els.playBtn.addEventListener("click", startTimer);
@@ -272,6 +282,14 @@
     game = saved;
     els.tableCount.value = String(saved.tableCount);
     els.saveState.textContent = "已恢复上次进度，点重开一局可清掉";
+    try {
+      var cup = JSON.parse(localStorage.getItem(CUP_KEY) || "null");
+      if (cup && cup.seed === game.seed && cup.tableCount === game.tableCount &&
+          E.isFinished(game)) {
+        cupDone = true;
+        els.cupResult.innerHTML = cup.html;
+      }
+    } catch (err) {}
     render();
     stopTimer();
   } else {
