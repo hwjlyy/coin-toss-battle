@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>抛硬币大逃杀｜概率模拟对战游戏 Coin Toss Battle</title>
+<meta name="description" content="抛硬币大逃杀：最多1000张桌子同时对战，每桌2人各100金币、每局押10金币抛硬币定胜负，直到一方破产。实时排行榜、冠军淘汰赛、概率模拟，打开网页就能玩。">
+<meta name="keywords" content="抛硬币,概率模拟,大逃杀,对战游戏,排行榜,冠军赛,coin toss,battle royale,simulation">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <h1>抛硬币大逃杀</h1>
+  <p class="subtitle">Coin Toss Battle · 概率模拟对战游戏</p>
+  <p class="rules">每桌 2 名选手，各带 100 金币。每局各押 10 金币抛一次硬币，赢家拿走奖池。谁先输光，谁出局；活到最后的桌冠军，再进冠军淘汰赛争总冠军。</p>
+</header>
+
+<section class="panel controls" aria-label="对局控制">
+  <label>桌数
+    <select id="tableCount">
+      <option value="10">10 桌</option>
+      <option value="50" selected>50 桌</option>
+      <option value="100">100 桌</option>
+      <option value="500">500 桌</option>
+      <option value="1000">1000 桌</option>
+    </select>
+  </label>
+  <button id="playBtn" class="primary">开始</button>
+  <button id="pauseBtn" disabled>暂停</button>
+  <label>速度
+    <select id="speed">
+      <option value="1" selected>1x</option>
+      <option value="2">2x</option>
+      <option value="4">4x</option>
+    </select>
+  </label>
+  <button id="fastBtn">极速跑完</button>
+  <button id="resetBtn">重开一局</button>
+  <span class="seed">随机种子 <strong id="seedText">-</strong></span>
+  <span class="save-state" id="saveState"></span>
+</section>
+
+<section class="stats" aria-label="对局统计">
+  <div class="stat"><span class="stat-num" id="statRounds">0</span><span class="stat-label">总对局轮次</span></div>
+  <div class="stat"><span class="stat-num" id="statDone">0</span><span class="stat-label">已分胜负的桌</span></div>
+  <div class="stat"><span class="stat-num" id="statActive">0</span><span class="stat-label">还在打的桌</span></div>
+  <div class="stat"><span class="stat-num" id="statRichest">-</span><span class="stat-label">当前最富</span></div>
+  <div class="stat"><span class="stat-num" id="statPoorest">-</span><span class="stat-label">当前最穷</span></div>
+</section>
+
+<main class="layout">
+  <section class="panel tables-panel">
+    <div class="panel-head">
+      <h2>对战桌</h2>
+      <label class="jump">跳到第 <input id="jumpInput" type="number" min="1" value="1"> 桌
+        <button id="jumpBtn">观看</button>
+      </label>
+    </div>
+    <p class="hint" id="tablesHint">点任意一桌看近距离对战。为保证 1000 桌不卡，只渲染前 100 桌，其余用上面的跳桌观看。</p>
+    <div id="tables" class="tables"></div>
+  </section>
+
+  <aside class="side">
+    <section class="panel">
+      <h2>实时排行榜 · 前 10</h2>
+      <ol id="leaderboard" class="leaderboard"></ol>
+    </section>
+    <section class="panel">
+      <h2>金币柱状图 · 前 20</h2>
+      <div id="chart" class="chart"></div>
+    </section>
+    <section class="panel">
+      <h2>冠军淘汰赛</h2>
+      <p class="hint">全部桌子分出胜负后，桌冠军两两配对淘汰，每场重新各带 100 金币，直到决出总冠军。</p>
+      <button id="cupBtn" class="primary" disabled>开始冠军赛</button>
+      <div id="cupResult" class="cup-result"></div>
+    </section>
+  </aside>
+</main>
+
+<section class="panel detail" id="detail" hidden>
+  <div class="panel-head">
+    <h2 id="detailTitle">对战详情</h2>
+    <button id="detailClose">关闭</button>
+  </div>
+  <div class="arena">
+    <div class="fighter" id="fighter0">
+      <div class="avatar"><span class="eye left"></span><span class="eye right"></span><span class="mouth"></span></div>
+      <div class="fighter-name"></div>
+      <div class="fighter-coins"></div>
+      <div class="coin-stack"><i></i><i></i><i></i></div>
+    </div>
+    <div class="coin-wrap">
+      <div class="coin" id="coin"><span>正</span></div>
+      <div class="detail-status" id="detailStatus"></div>
+    </div>
+    <div class="fighter" id="fighter1">
+      <div class="avatar"><span class="eye left"></span><span class="eye right"></span><span class="mouth"></span></div>
+      <div class="fighter-name"></div>
+      <div class="fighter-coins"></div>
+      <div class="coin-stack"><i></i><i></i><i></i></div>
+    </div>
+  </div>
+  <div class="detail-bar"><div id="detailBarFill"></div></div>
+</section>
+
+<footer>
+  <p>纯静态页面，无需安装、无需联网，进度自动存浏览器本地。概率小知识：公平硬币下每桌期望轮次约 100 轮，最长的一桌往往要打几百轮——这就是大逃杀的残酷之处。</p>
+</footer>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
